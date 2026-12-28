@@ -88,10 +88,12 @@ struct TimeConverterView: View {
                         .background(RoundedRectangle(cornerRadius: 12).fill(palette.surfaceElevated))
                     } else {
                         let out = VedicTimeConverter.toGhati(hours: inputHours, minutes: inputMinutes, seconds: inputSeconds)
+                        let clockDate: Date = {
                         var localCal = Calendar(identifier: .gregorian)
                         localCal.timeZone = state.selectedLocation.timeZone
-                        let clockDate = localCal.startOfDay(for: state.selectedDate)
-                            .addingTimeInterval(inputHours * 3600 + inputMinutes * 60 + inputSeconds)
+                        return localCal.startOfDay(for: state.selectedDate)
+                        .addingTimeInterval(inputHours * 3600 + inputMinutes * 60 + inputSeconds)
+                        }()
                         let anchoredGhati = VedicTimeConverter.istakala(at: clockDate, since: snap.solar.sunrise)
 
                         VStack(spacing: 8) {
