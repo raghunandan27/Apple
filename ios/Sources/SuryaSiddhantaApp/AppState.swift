@@ -8,7 +8,7 @@ final class AppState {
     var selectedEngine: CalculationEngine = .suryaSiddhanta
     var selectedLocation: GeoLocation = LocationCatalog.udupi
     let locationManager = LocationManager()
-    let notificationManager = NotificationManager()
+    var notificationManager = NotificationManager()
     var janmaNakIndex: Int = 3 // Rohiṇī default (editable & persisted via UI)
     var janmaRashiIndex: Int = 1 // Vṛṣabha default
     var selectedDate: Date = Date()
