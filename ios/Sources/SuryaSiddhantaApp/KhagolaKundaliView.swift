@@ -105,37 +105,41 @@ private struct KhagolaWheelCanvas: View {
 
     var body: some View {
         Canvas { ctx, size in
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            let outerR = min(size.width, size.height) * 0.45
-            let innerR = outerR * 0.72
+            let cx: CGFloat = size.width / 2
+            let cy: CGFloat = size.height / 2
+            let outerR: CGFloat = min(size.width, size.height) * 0.45
+            let innerR: CGFloat = outerR * 0.72
+            let midR: CGFloat = (innerR + outerR) * 0.5
 
-            ctx.stroke(Path(ellipseIn: CGRect(x: center.x - outerR, y: center.y - outerR, width: outerR * 2, height: outerR * 2)),
-                       with: .color(palette.accentGold.opacity(0.6)), lineWidth: 1.5)
-            ctx.stroke(Path(ellipseIn: CGRect(x: center.x - innerR, y: center.y - innerR, width: innerR * 2, height: innerR * 2)),
-                       with: .color(palette.border), lineWidth: 1)
+            let outerRect = CGRect(x: cx - outerR, y: cy - outerR, width: outerR * 2, height: outerR * 2)
+            let innerRect = CGRect(x: cx - innerR, y: cy - innerR, width: innerR * 2, height: innerR * 2)
+            ctx.stroke(Path(ellipseIn: outerRect), with: .color(palette.accentGold.opacity(0.6)), lineWidth: 1.5)
+            ctx.stroke(Path(ellipseIn: innerRect), with: .color(palette.border), lineWidth: 1)
 
-            // 12 Rāśi sector dividers
             for i in 0..<12 {
                 let rad = Double(i) * 30.0 * AngleMath.deg2rad
+                let c = CGFloat(cos(rad))
+                let s = CGFloat(sin(rad))
                 var p = Path()
-                p.move(to: CGPoint(x: center.x + innerR * cos(rad), y: center.y - innerR * sin(rad)))
-                p.addLine(to: CGPoint(x: center.x + outerR * cos(rad), y: center.y - outerR * sin(rad)))
+                p.move(to: CGPoint(x: cx + innerR * c, y: cy - innerR * s))
+                p.addLine(to: CGPoint(x: cx + outerR * c, y: cy - outerR * s))
                 ctx.stroke(p, with: .color(palette.border), lineWidth: 1)
             }
 
-            // Graha markers
+            let dotColor = palette.engineColor(snap.engine).opacity(0.25)
             for g in snap.grahas {
                 let rad = g.nirayanaLongitude * AngleMath.deg2rad
-                let pt = CGPoint(x: center.x + (innerR + (outerR - innerR) * 0.5) * cos(rad),
-                                 y: center.y - (innerR + (outerR - innerR) * 0.5) * sin(rad))
-                ctx.fill(Path(ellipseIn: CGRect(x: pt.x - 10, y: pt.y - 10, width: 20, height: 20)),
-                         with: .color(palette.engineColor(snap.engine).opacity(0.25)))
-                ctx.draw(Text(g.graha.glyph).font(.system(size: 11, weight: .bold)).foregroundStyle(palette.textPrimary), at: pt)
+                let px: CGFloat = cx + midR * CGFloat(cos(rad))
+                let py: CGFloat = cy - midR * CGFloat(sin(rad))
+                let pt = CGPoint(x: px, y: py)
+                let dotRect = CGRect(x: px - 10, y: py - 10, width: 20, height: 20)
+                ctx.fill(Path(ellipseIn: dotRect), with: .color(dotColor))
+                let label = Text(g.graha.glyph).font(.system(size: 11, weight: .bold)).foregroundStyle(palette.textPrimary)
+                ctx.draw(label, at: pt)
             }
         }
     }
 }
-
 /// South-Indian Rāśi grid & North-Indian diamond chart.
 private struct KundaliGridView: View {
     let grahas: [GrahaPosition]
